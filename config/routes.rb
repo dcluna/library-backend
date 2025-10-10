@@ -16,5 +16,8 @@ Rails.application.routes.draw do
     collection do
       get :search
     end
+
+    # Nested borrowings resource - only CREATE and DELETE actions
+    resources :borrowings, only: [ :create, :destroy ]
   end
 end

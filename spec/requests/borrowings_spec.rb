@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe "Borrowings", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:librarian) { User.create!(email: 'librarian@example.com', password: 'password123', user_type: 'Librarian') }
   let(:member) { User.create!(email: 'member@example.com', password: 'password123', user_type: 'Member') }
   let(:another_member) { User.create!(email: 'member2@example.com', password: 'password123', user_type: 'Member') }
@@ -101,7 +103,13 @@ RSpec.describe "Borrowings", type: :request do
 
         expect(response).to have_http_status(:unprocessable_entity)
         json_response = JSON.parse(response.body)
-        expect(json_response['error']).to match(/already borrowed/i)
+        expect(json_response).to match(
+                                   hash_including(
+                                     'errors' => hash_including(
+                                       'book_id' => [ 'has already been taken' ]
+                                     )
+                                   )
+                                 )
       end
 
       it "allows borrowing the same book after returning it" do
@@ -193,7 +201,7 @@ RSpec.describe "Borrowings", type: :request do
 
       it "returns 404 not found" do
         expect {
-          post book_borrowings_path(id: 99999)
+          post book_borrowings_path(book_id: 99999)
         }.not_to change(Borrowing, :count)
 
         expect(response).to have_http_status(:not_found)
@@ -293,7 +301,7 @@ RSpec.describe "Borrowings", type: :request do
       before { sign_in librarian }
 
       it "returns 404 not found" do
-        delete book_borrowing_path(id: 99999, borrowing_id: active_borrowing.id)
+        delete book_borrowing_path(book_id: 99999, id: active_borrowing.id)
 
         expect(response).to have_http_status(:not_found)
       end
@@ -314,9 +322,9 @@ RSpec.describe "Borrowings", type: :request do
     before { sign_in member }
 
     it "does not support GET /books/:book_id/borrowings (INDEX)" do
-      expect {
-        get book_borrowings_path(book)
-      }.to raise_error(ActionController::RoutingError)
+      get book_borrowings_path(book)
+
+      expect(response).to have_http_status(:not_found)
     end
 
     it "does not support GET /books/:book_id/borrowings/:id (SHOW)" do
@@ -327,9 +335,9 @@ RSpec.describe "Borrowings", type: :request do
         due_at: 2.weeks.from_now
       )
 
-      expect {
-        get book_borrowing_path(book, borrowing)
-      }.to raise_error(ActionController::RoutingError)
+      get book_borrowing_path(book, borrowing)
+
+      expect(response).to have_http_status(:not_found)
     end
 
     it "does not support PATCH/PUT /books/:book_id/borrowings/:id (UPDATE)" do
@@ -340,9 +348,9 @@ RSpec.describe "Borrowings", type: :request do
         due_at: 2.weeks.from_now
       )
 
-      expect {
-        patch book_borrowing_path(book, borrowing)
-      }.to raise_error(ActionController::RoutingError)
+      patch book_borrowing_path(book, borrowing)
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 end
