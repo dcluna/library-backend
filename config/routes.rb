@@ -12,5 +12,9 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
-  resources :books, except: [ :new, :edit ]
+  resources :books, except: [ :new, :edit ] do
+    collection do
+      get :search
+    end
+  end
 end

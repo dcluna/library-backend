@@ -50,17 +50,37 @@ class BooksController < ApplicationController
     head :no_content
   end
 
+  # GET /books/search
+  def search
+    query = params[:query]
+    search_by = params[:search_by]
+
+    if query.blank?
+      render json: { query: [ "can't be blank" ] }, status: :unprocessable_entity
+      return
+    end
+
+    unless Book::SEARCHABLE_ATTRIBUTES.include?(search_by)
+      render json: { search_by: [ "should be one of: #{Book::SEARCHABLE_ATTRIBUTES}" ] }, status: :unprocessable_entity
+      return
+    end
+
+    @books = Book.where(":search_by ILIKE :query", search_by: search_by, query: "%#{query}%")
+
+    render json: @books, status: :ok
+  end
+
   private
 
   def set_book
     @book = Book.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: { error: 'Not Found' }, status: :not_found
+    render json: { error: "Not Found" }, status: :not_found
   end
 
   def authorize_librarian!
-    unless current_user&.user_type == 'Librarian'
-      render json: { error: 'Forbidden' }, status: :forbidden
+    unless current_user&.user_type == "Librarian"
+      render json: { error: "Forbidden" }, status: :forbidden
     end
   end
 

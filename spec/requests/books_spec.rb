@@ -201,7 +201,7 @@ RSpec.describe "Books", type: :request do
     context "As any user, I want to be able to search for books by title" do
       it "returns books matching the title search (librarian)" do
         sign_in librarian
-        get search_books_path, params: { q: 'Gatsby' }
+        get search_books_path, params: { query: 'Gatsby', search_by: 'title' }
 
         expect(response).to have_http_status(:ok)
 
@@ -212,7 +212,7 @@ RSpec.describe "Books", type: :request do
 
       it "returns books matching the title search (member)" do
         sign_in member
-        get search_books_path, params: { q: 'The' }
+        get search_books_path, params: { query: 'The', search_by: 'title' }
 
         expect(response).to have_http_status(:ok)
 
@@ -221,7 +221,7 @@ RSpec.describe "Books", type: :request do
       end
 
       it "returns books matching the title search (unauthenticated)" do
-        get search_books_path, params: { q: 'Mockingbird' }
+        get search_books_path, params: { query: 'Mockingbird', search_by: 'title' }
 
         expect(response).to have_http_status(:ok)
 
@@ -233,7 +233,7 @@ RSpec.describe "Books", type: :request do
 
     context "As any user, I want to be able to search for books by author" do
       it "returns books by the specified author" do
-        get search_books_path, params: { q: 'Orwell' }
+        get search_books_path, params: { query: 'Orwell', search_by: 'author' }
 
         expect(response).to have_http_status(:ok)
 
@@ -243,7 +243,7 @@ RSpec.describe "Books", type: :request do
       end
 
       it "performs case-insensitive search" do
-        get search_books_path, params: { q: 'fitzgerald' }
+        get search_books_path, params: { query: 'fitzgerald', search_by: 'author' }
 
         expect(response).to have_http_status(:ok)
 
@@ -255,7 +255,7 @@ RSpec.describe "Books", type: :request do
 
     context "As any user, I want to be able to search for books by genre" do
       it "returns all books in the Fiction genre" do
-        get search_books_path, params: { q: 'Fiction' }
+        get search_books_path, params: { query: 'Fiction', search_by: 'genre' }
 
         expect(response).to have_http_status(:ok)
 
@@ -265,7 +265,7 @@ RSpec.describe "Books", type: :request do
       end
 
       it "returns books in the Dystopian genre" do
-        get search_books_path, params: { q: 'Dystopian' }
+        get search_books_path, params: { query: 'Dystopian', search_by: 'genre' }
 
         expect(response).to have_http_status(:ok)
 
@@ -277,7 +277,7 @@ RSpec.describe "Books", type: :request do
 
     context "As any user searching with no results" do
       it "returns an empty array when no books match" do
-        get search_books_path, params: { q: 'Nonexistent Book' }
+        get search_books_path, params: { query: 'Nonexistent Book', search_by: 'title' }
 
         expect(response).to have_http_status(:ok)
 
