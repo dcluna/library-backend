@@ -55,7 +55,7 @@ RSpec.describe "Dashboards", type: :request do
           book: book1,
           borrowed_at: 30.days.ago,
           due_at: 16.days.ago,
-          returned_at: 3.days.ago
+          returned_at: 6.days.ago
         )
       end
 
