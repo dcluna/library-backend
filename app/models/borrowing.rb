@@ -9,6 +9,17 @@ class Borrowing < ApplicationRecord
 
   scope :active, -> () { where(returned_at: nil) }
   scope :returned, -> () { where.not(returned_at: nil) }
+  scope :overdue, ->(day: Date.today) { active.where("due_at::date < ?", day) }
+  scope :due_today, ->(day: Date.today) { active.where("due_at::date = ?", day) }
+
+  def days_overdue
+    return 0 unless overdue?
+    ((Date.today - due_at.to_date)).to_i
+  end
+
+  def overdue?
+    returned_at.nil? && due_at.to_date < Date.today
+  end
 
   private
 

@@ -319,13 +319,13 @@ RSpec.describe "Dashboards", type: :request do
 
     context "As an unauthenticated user" do
       it "returns 401 Unauthorized when accessing dashboard" do
-        get dashboard_path
+        get dashboard_path, as: :json
 
         expect(response).to have_http_status(:unauthorized)
       end
 
       it "does not return any dashboard data without authentication" do
-        get dashboard_path
+        get dashboard_path, as: :json
 
         expect(response).to have_http_status(:unauthorized)
 
