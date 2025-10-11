@@ -6,7 +6,7 @@ class BooksController < ApplicationController
   # GET /books
   def index
     unless user_signed_in?
-      render json: { error: "Forbidden" }, status: :forbidden
+      render json: { error: "Unauthorized" }, status: :unauthorized
       return
     end
 
@@ -17,7 +17,7 @@ class BooksController < ApplicationController
   # GET /books/:id
   def show
     unless user_signed_in?
-      render json: { error: "Forbidden" }, status: :forbidden
+      render json: { error: "Unauthorized" }, status: :unauthorized
       return
     end
 
@@ -46,8 +46,11 @@ class BooksController < ApplicationController
 
   # DELETE /books/:id
   def destroy
-    @book.destroy
-    head :no_content
+    if @book.destroy
+      head :no_content
+    else
+      render json: @book.errors, status: :unprocessable_entity
+    end
   end
 
   # GET /books/search
@@ -56,7 +59,7 @@ class BooksController < ApplicationController
     search_by = params[:search_by]
 
     if query.blank?
-      render json: { query: [ "can't be blank" ] }, status: :unprocessable_entity
+      render json: Book.none, status: :ok
       return
     end
 
@@ -65,7 +68,7 @@ class BooksController < ApplicationController
       return
     end
 
-    @books = Book.where(":search_by ILIKE :query", search_by: search_by, query: "%#{query}%")
+    @books = Book.where("#{search_by} ILIKE :query", query: "%#{query}%")
 
     render json: @books, status: :ok
   end
@@ -80,7 +83,7 @@ class BooksController < ApplicationController
 
   def authorize_librarian!
     unless current_user&.user_type == "Librarian"
-      render json: { error: "Forbidden" }, status: :forbidden
+      render json: { error: "Unauthorized" }, status: :unauthorized
     end
   end
 

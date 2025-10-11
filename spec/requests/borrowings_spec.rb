@@ -322,13 +322,13 @@ RSpec.describe "Borrowings", type: :request do
   describe "Other RESTful actions should not be available" do
     let(:auth_headers) { { headers: devise_jwt_headers(member) } }
 
-    it "does not support GET /books/:book_id/borrowings (INDEX)" do
-      get book_borrowings_path(book), **auth_headers
+    it "does not support GET /books/:book_id/borrowings (INDEX)", openapi: false do
+      get book_borrowings_path(book), **auth_headers, as: :json
 
       expect(response).to have_http_status(:not_found)
     end
 
-    it "does not support GET /books/:book_id/borrowings/:id (SHOW)" do
+    it "does not support GET /books/:book_id/borrowings/:id (SHOW)", openapi: false do
       borrowing = Borrowing.create!(
         user: member,
         book: book,
@@ -341,7 +341,7 @@ RSpec.describe "Borrowings", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
-    it "does not support PATCH/PUT /books/:book_id/borrowings/:id (UPDATE)" do
+    it "does not support PATCH/PUT /books/:book_id/borrowings/:id (UPDATE)", openapi: false do
       borrowing = Borrowing.create!(
         user: member,
         book: book,
@@ -349,7 +349,7 @@ RSpec.describe "Borrowings", type: :request do
         due_at: 2.weeks.from_now
       )
 
-      patch book_borrowing_path(book, borrowing), **auth_headers
+      patch book_borrowing_path(book, borrowing), **auth_headers, as: :json
 
       expect(response).to have_http_status(:not_found)
     end
