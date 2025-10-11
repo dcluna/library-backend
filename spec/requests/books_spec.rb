@@ -306,8 +306,7 @@ RSpec.describe "Books", type: :request do
 
     context "As any user, I want to be able to view all books" do
       it "returns all books (authenticated)" do
-        sign_in librarian
-        get books_path
+        get books_path, headers: devise_jwt_headers(librarian)
 
         expect(response).to have_http_status(:ok)
 
