@@ -24,4 +24,8 @@ Rails.application.routes.draw do
     # Nested borrowings resource - only CREATE and DELETE actions
     resources :borrowings, only: [ :create, :destroy ]
   end
+
+  resources :dashboards, only: [ :index ]
+
+  get "dashboard" => "dashboards#index"
 end
