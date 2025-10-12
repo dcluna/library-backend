@@ -15,6 +15,9 @@ VOLUME ["/app"]
 # Set working directory
 WORKDIR /app
 
+ARG RAILS_MASTER_KEY
+ENV RAILS_MASTER_KEY $RAILS_MASTER_KEY
+
 # Install bundler
 RUN gem install bundler
 
