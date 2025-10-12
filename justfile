@@ -17,3 +17,7 @@ server PORT='3000':
 # generates OpenAPI file from the request specs
 openapi:
     OPENAPI=1 bundle exec rspec spec/requests/
+
+# seeds the DB with data for testing
+seed:
+    rails db:seed
