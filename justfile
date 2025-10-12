@@ -21,3 +21,7 @@ openapi:
 # seeds the DB with data for testing
 seed:
     rails db:seed
+
+# fully resets the DB
+reset:
+    rails db:drop db:create db:schema:load db:seed
