@@ -159,42 +159,127 @@ end
 # Create some sample borrowings
 puts "\nCreating sample borrowings..."
 
-book1 = Book.find_by(title: 'The Great Gatsby')
-book2 = Book.find_by(title: '1984')
-book3 = Book.find_by(title: 'Harry Potter and the Philosopher\'s Stone')
+# Books due each day for the next week (Day 1-7)
+borrowing_schedule = [
+  {
+    user: member1,
+    book: Book.find_by(title: 'To Kill a Mockingbird'),
+    borrowed_at: 13.days.ago,
+    due_at: 1.day.from_now,
+    returned_at: nil,
+    day: 1
+  },
+  {
+    user: member2,
+    book: Book.find_by(title: 'Pride and Prejudice'),
+    borrowed_at: 12.days.ago,
+    due_at: 2.days.from_now,
+    returned_at: nil,
+    day: 2
+  },
+  {
+    user: member3,
+    book: Book.find_by(title: 'The Catcher in the Rye'),
+    borrowed_at: 11.days.ago,
+    due_at: 3.days.from_now,
+    returned_at: nil,
+    day: 3
+  },
+  {
+    user: member1,
+    book: Book.find_by(title: 'The Hobbit'),
+    borrowed_at: 10.days.ago,
+    due_at: 4.days.from_now,
+    returned_at: nil,
+    day: 4
+  },
+  {
+    user: member2,
+    book: Book.find_by(title: 'Brave New World'),
+    borrowed_at: 9.days.ago,
+    due_at: 5.days.from_now,
+    returned_at: nil,
+    day: 5
+  },
+  {
+    user: member3,
+    book: Book.find_by(title: 'Animal Farm'),
+    borrowed_at: 8.days.ago,
+    due_at: 6.days.from_now,
+    returned_at: nil,
+    day: 6
+  },
+  {
+    user: member1,
+    book: Book.find_by(title: 'Jane Eyre'),
+    borrowed_at: 7.days.ago,
+    due_at: 7.days.from_now,
+    returned_at: nil,
+    day: 7
+  },
+  # Books due after the next week (not due this week)
+  {
+    user: member2,
+    book: Book.find_by(title: 'The Great Gatsby'),
+    borrowed_at: 5.days.ago,
+    due_at: 9.days.from_now,
+    returned_at: nil,
+    day: 9
+  },
+  {
+    user: member3,
+    book: Book.find_by(title: 'Harry Potter and the Philosopher\'s Stone'),
+    borrowed_at: 2.days.ago,
+    due_at: 12.days.from_now,
+    returned_at: nil,
+    day: 12
+  },
+  {
+    user: member1,
+    book: Book.find_by(title: 'The Lord of the Rings'),
+    borrowed_at: 0.days.ago,
+    due_at: 14.days.from_now,
+    returned_at: nil,
+    day: 14
+  },
+  # Returned books
+  {
+    user: member2,
+    book: Book.find_by(title: '1984'),
+    borrowed_at: 20.days.ago,
+    due_at: 6.days.ago,
+    returned_at: 3.days.ago,
+    day: nil
+  },
+  {
+    user: member3,
+    book: Book.find_by(title: 'Moby-Dick'),
+    borrowed_at: 25.days.ago,
+    due_at: 11.days.ago,
+    returned_at: 8.days.ago,
+    day: nil
+  }
+]
 
-# Member1 borrows The Great Gatsby
-borrowing1 = Borrowing.find_or_create_by!(
-  user: member1,
-  book: book1,
-  returned_at: nil
-) do |b|
-  b.borrowed_at = 5.days.ago
-  b.due_at = 9.days.from_now
-end
-puts "✓ #{member1.email} borrowed '#{book1.title}' (due in 9 days)"
+borrowing_schedule.each do |schedule|
+  borrowing = Borrowing.find_or_create_by!(
+    user: schedule[:user],
+    book: schedule[:book]
+  ) do |b|
+    b.borrowed_at = schedule[:borrowed_at]
+    b.due_at = schedule[:due_at]
+    b.returned_at = schedule[:returned_at]
+  end
 
-# Member2 borrowed and returned 1984
-borrowing2 = Borrowing.find_or_create_by!(
-  user: member2,
-  book: book2
-) do |b|
-  b.borrowed_at = 20.days.ago
-  b.due_at = 6.days.ago
-  b.returned_at = 3.days.ago
+  if schedule[:returned_at]
+    puts "✓ #{schedule[:user].email} borrowed and returned '#{schedule[:book].title}'"
+  elsif schedule[:day] && schedule[:day] <= 7
+    puts "✓ #{schedule[:user].email} borrowed '#{schedule[:book].title}' (due in #{schedule[:day]} day#{'s' unless schedule[:day] == 1})"
+  else
+    days = ((schedule[:due_at] - Time.current) / 1.day).round
+    puts "✓ #{schedule[:user].email} borrowed '#{schedule[:book].title}' (due in #{days} days - not due this week)"
+  end
 end
-puts "✓ #{member2.email} borrowed and returned '#{book2.title}'"
-
-# Member3 borrows Harry Potter
-borrowing3 = Borrowing.find_or_create_by!(
-  user: member3,
-  book: book3,
-  returned_at: nil
-) do |b|
-  b.borrowed_at = 2.days.ago
-  b.due_at = 12.days.from_now
-end
-puts "✓ #{member3.email} borrowed '#{book3.title}' (due in 12 days)"
 
 puts "\n✅ Seed data created successfully!"
 puts "\n📚 Library Statistics:"
