@@ -16,6 +16,10 @@ class Book < ApplicationRecord
     assoc.validates_presence_of :isbn
   end
 
+  def as_json(options = {})
+    super(options).merge("available_copies" => available_copies)
+  end
+
   # Check if book is available for borrowing
   def available?
     return false if total_copies.nil? || total_copies <= 0
