@@ -11,6 +11,7 @@ RUN apt-get update -qq && \
     postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
+VOLUME ["/app"]
 # Set working directory
 WORKDIR /app
 

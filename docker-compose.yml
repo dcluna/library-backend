@@ -10,7 +10,7 @@ services:
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U library_user"]
+      test: ["CMD-SHELL", "pg_isready -U library_user -d library_development"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -19,11 +19,12 @@ services:
     build: .
     command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails server -b 0.0.0.0"
     volumes:
-      - .:/app
+      - .:/app:z
       - bundle_cache:/usr/local/bundle
     ports:
       - "3000:3000"
     environment:
+      DATABASE_URL: "postgres://library_user:library_password@db/library_development"
       DATABASE_HOST: db
       POSTGRES_USER: library_user
       POSTGRES_PASSWORD: library_password
