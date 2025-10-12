@@ -9,6 +9,8 @@ done
 
 >&2 echo "Postgres is up - executing command"
 
+cd /app
+
 # Remove a potentially pre-existing server.pid for Rails
 if [ -f tmp/pids/server.pid ]; then
   rm -f tmp/pids/server.pid
