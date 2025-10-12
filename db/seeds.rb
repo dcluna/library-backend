@@ -164,6 +164,14 @@ borrowing_schedule = [
   {
     user: member1,
     book: Book.find_by(title: 'To Kill a Mockingbird'),
+    borrowed_at: 15.days.ago,
+    due_at: Date.yesterday,
+    returned_at: nil,
+    day: 0
+  },
+  {
+    user: member1,
+    book: Book.find_by(title: 'To Kill a Mockingbird'),
     borrowed_at: 13.days.ago,
     due_at: 1.day.from_now,
     returned_at: nil,
