@@ -17,7 +17,7 @@ class DashboardsController < ApplicationController
     {
       total_books: Book.count,
       total_borrowed_books: Borrowing.active.count,
-      books_due_today: Borrowing.due_today.count,
+      books_due_today: (Borrowing.due_today.as_json(include: { book: {}, user: { only: :email } })),
       members_with_overdue_books: members_with_overdue_books_data
     }
   end

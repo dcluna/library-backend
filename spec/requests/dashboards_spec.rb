@@ -45,7 +45,7 @@ RSpec.describe "Dashboards", type: :request do
           user: member2,
           book: book1,
           borrowed_at: 14.days.ago,
-          due_at: Time.current.end_of_day,
+          due_at: Date.today.middle_of_day,
           returned_at: nil
         )
 
@@ -85,7 +85,14 @@ RSpec.describe "Dashboards", type: :request do
         expect(response).to have_http_status(:ok)
 
         json_response = JSON.parse(response.body)
-        expect(json_response['books_due_today']).to eq(1)
+        expect(json_response['books_due_today']).to have_attributes(size: 1).and all(
+                                                                                   match(
+                                                                                     hash_including(
+                                                                                       'book' => be_present,
+                                                                                       'user' => be_present
+                                                                                     )
+                                                                                   )
+                                                                                 )
       end
 
       it "returns list of members with overdue books" do
@@ -360,7 +367,7 @@ RSpec.describe "Dashboards", type: :request do
 
         json_response = JSON.parse(response.body)
         expect(json_response['total_borrowed_books']).to eq(0)
-        expect(json_response['books_due_today']).to eq(0)
+        expect(json_response['books_due_today'].size).to eq(0)
         expect(json_response['members_with_overdue_books']).to eq([])
       end
 
