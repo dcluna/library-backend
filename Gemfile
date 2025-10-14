@@ -71,5 +71,5 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
-  gem 'rspec-openapi', '~> 0.19'
+  gem 'rspec-openapi', '~> 0.20'
 end
